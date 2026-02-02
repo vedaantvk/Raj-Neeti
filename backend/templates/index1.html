@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RAJ-NEETI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500&display=swap');
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --gold-light: #d4a832;
+    --gold-mid: #b8860b;
+    --gold-dark: #6b5a1e;
+    --gold-deep: #3d3410;
+    --bg-black: #0a0a0a;
+    --bg-card: #111111;
+    --text-gold: #d4a832;
+    --text-muted: #6b6b6b;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-black);
+    color: var(--text-gold);
+    font-family: 'Cinzel', serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    position: relative;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    margin-top: 10px;
+    position: relative;
+    width: 100%;
+  }
+
+  /* ─── PLAYERS DISPLAY ─── */
+  .players-display {
+    position: absolute;
+    top: 0;
+    right: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .player-name {
+    opacity: 0.9;
+  }
+
+  .header-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .header-title {
+    font-family: 'Cinzel', serif;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: 12px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+  }
+
+  .modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  padding: 32px 36px;
+  border-radius: 6px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(212,168,50,0.25);
+}
+
+.modal-title {
+  font-family: 'Cinzel', serif;
+  margin-bottom: 18px;
+  letter-spacing: 2px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  background: #0a0a0a;
+  border: 1px solid var(--gold-mid);
+  color: var(--gold-light);
+  font-family: 'Cinzel', serif;
+}
+
+
+  /* Capitol Dome SVG Icon */
+  .capitol-icon {
+    width: 38px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .header-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 6px;
+    color: var(--text-gold);
+    text-transform: uppercase;
+    margin-top: 6px;
+    opacity: 0.85;
+  }
+
+  /* ─── HINTS PANEL ─── */
+  .hints-panel {
+    width: 100%;
+    max-width: 880px;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 44px;
+    position: relative;
+    overflow: hidden;
+    min-height: 160px;
+    max-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  
+
+  .hints-panel-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      #1a1205 0%,
+      #2a1f08 15%,
+      #5a4510 30%,
+      #8b6914 45%,
+      #b8860b 60%,
+      #c99a1a 75%,
+      #d4a832 90%,
+      #c49520 100%
+    );
+    border-radius: 12px;
+  }
+
+  .hints-panel-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(0,0,0,0.15) 0%,
+      rgba(0,0,0,0.05) 50%,
+      rgba(0,0,0,0.2) 100%
+    );
+    border-radius: 12px;
+  }
+
+  .hints-label {
+    position: relative;
+    z-index: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+
+  .hints-content div {
+  margin-bottom: 6px;
+  }
+
+  .hints-panel-inner {
+    position: relative;
+    z-index: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: calc(400px - 80px);
+    width: 100%;
+    box-sizing: border-box;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+  }
+
+  .hints-content {
+    position: relative;
+    z-index: 1;
+    font-family: 'Cinzel', sans-serif;
+    font-size: 17px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* ─── BUTTONS ─── */
+  .buttons-row {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 56px;
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    background: transparent;
+    border: 1.5px solid var(--gold-mid);
+    border-radius: 4px;
+    padding: 14px 52px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+  }
+
+  .btn:hover {
+    background: rgba(184, 134, 11, 0.12);
+    box-shadow: 0 0 18px rgba(184,134,11,0.25);
+    color: #fff;
+  }
+
+  .btn:active {
+    background: rgba(184, 134, 11, 0.25);
+  }
+
+  /* ─── GUESS CARDS GRID ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px 20px;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .card {
+    position: relative;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border-radius: 4px;
+    overflow: visible;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:focus {
+    outline: none;
+  }
+
+  .card:hover {
+    background: #1a1a12;
+  }
+
+  /* ─── SELECTED STATE ─── */
+  .card.selected {
+    background: #1f1a0a;
+    box-shadow: 0 0 14px rgba(184,134,11,0.3), inset 0 0 20px rgba(184,134,11,0.06);
+  }
+
+  .card.selected::before,
+  .card.selected::after,
+  .card.selected .corner-tr,
+  .card.selected .corner-br {
+    border-color: rgba(212,168,50,0.75);
+  }
+
+  .card.selected .detail-top,
+  .card.selected .detail-bottom {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(212,168,50,0.4) 20%,
+      rgba(212,168,50,0.65) 50%,
+      rgba(212,168,50,0.4) 80%,
+      transparent 100%
+    );
+  }
+
+  .card.selected .dot-tl,
+  .card.selected .dot-tr,
+  .card.selected .dot-bl,
+  .card.selected .dot-br {
+    background: rgba(212,168,50,0.75);
+  }
+
+  .card.selected .card-text {
+    color: var(--gold-light);
+  }
+
+  /* Ornate corner frames */
+  .card::before,
+  .card::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(180,160,100,0.45);
+    border-style: solid;
+  }
+
+  /* Top-left + Bottom-left */
+  .card::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+    border-radius: 3px 0 0 0;
+  }
+
+  .card::after {
+    bottom: -1px;
+    left: -1px;
+    border-width: 0 0 2px 2px;
+    border-radius: 0 0 0 3px;
+  }
+
+  /* Right-side corners via pseudo on inner span */
+  .card .corner-tr,
+  .card .corner-br {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(180,160,100,0.45);
+    border-style: solid;
+  }
+
+  .card .corner-tr {
+    top: -1px;
+    right: -1px;
+    border-width: 2px 2px 0 0;
+    border-radius: 0 3px 0 0;
+  }
+
+  .card .corner-br {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 3px 0;
+  }
+
+  /* Inner ornate detail lines – top & bottom center bars */
+  .card .detail-top,
+  .card .detail-bottom {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 52%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(180,160,100,0.3) 20%,
+      rgba(180,160,100,0.45) 50%,
+      rgba(180,160,100,0.3) 80%,
+      transparent 100%
+    );
+  }
+
+  .card .detail-top { top: 6px; }
+  .card .detail-bottom { bottom: 6px; }
+
+  /* Small corner accent dots */
+  .card .dot-tl, .card .dot-tr, .card .dot-bl, .card .dot-br {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(180,160,100,0.5);
+    border-radius: 50%;
+  }
+  .card .dot-tl { top: 4px; left: 4px; }
+  .card .dot-tr { top: 4px; right: 4px; }
+  .card .dot-bl { bottom: 4px; left: 4px; }
+  .card .dot-br { bottom: 4px; right: 4px; }
+
+  .card-text {
+    position: relative;
+    z-index: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(180,160,100,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 860px) {
+    .cards-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 580px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .header-title {
+      font-size: 28px;
+      letter-spacing: 7px;
+    }
+    .btn {
+      padding: 12px 34px;
+      font-size: 13px;
+      letter-spacing: 3px;
+    }
+    .players-display {
+      position: static;
+      margin-bottom: 20px;
+      align-items: center;
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="header">
+  <div class="players-display" id="playersDisplay"></div>
+  <div class="header-title-row">
+    <h1 class="header-title">RAJ-NEETI</h1>
+    <!-- Capitol Dome Icon -->
+    <svg class="capitol-icon" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Dome -->
+      <ellipse cx="20" cy="18" rx="14" ry="10" fill="var(--gold-light)" />
+      <ellipse cx="20" cy="18" rx="14" ry="10" fill="url(#domeGrad)" />
+      <!-- Dome top sphere -->
+      <circle cx="20" cy="7.5" r="2.2" fill="var(--gold-light)" />
+      <!-- Dome vertical line -->
+      <line x1="20" y1="5.3" x2="20" y2="8" stroke="var(--gold-dark)" stroke-width="1"/>
+      <!-- Base / columns row -->
+      <rect x="5" y="26" width="30" height="3" rx="1" fill="var(--gold-light)" />
+      <!-- Columns (5 vertical bars) -->
+      <rect x="8"  y="18" width="2.5" height="8" fill="var(--gold-light)" opacity="0.85"/>
+      <rect x="13" y="18" width="2.5" height="8" fill="var(--gold-light)" opacity="0.85"/>
+      <rect x="18.75" y="18" width="2.5" height="8" fill="var(--gold-light)" opacity="0.85"/>
+      <rect x="24.5" y="18" width="2.5" height="8" fill="var(--gold-light)" opacity="0.85"/>
+      <rect x="29.5" y="18" width="2.5" height="8" fill="var(--gold-light)" opacity="0.85"/>
+      <!-- Steps below base -->
+      <rect x="3"  y="29" width="34" height="2" rx="0.8" fill="var(--gold-light)" opacity="0.7"/>
+      <rect x="1"  y="31" width="38" height="2" rx="0.8" fill="var(--gold-light)" opacity="0.55"/>
+      <!-- Column base line (bottom of columns) -->
+      <rect x="6" y="25.5" width="28" height="0.8" fill="var(--gold-dark)" opacity="0.6"/>
+      <defs>
+        <linearGradient id="domeGrad" x1="6" y1="8" x2="34" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--gold-light)" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="var(--gold-dark)" stop-opacity="0.3"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+  <p class="header-subtitle">Guess the Politician</p>
+</header>
+
+<!-- ─── HINTS PANEL ─── -->
+<div class="hints-panel">
+  <div class="hints-panel-bg"></div>
+  <div class="hints-panel-overlay"></div>
+  <div class="hints-label">Hints</div>
+  <div class="hints-panel-inner">
+    <div class="hints-content" id="hintsContent">
+      <!-- Hints text populated here -->
+    </div>
+  </div>
+</div>
+
+<!-- ─── BUTTONS ─── -->
+<div class="buttons-row">
+  <button class="btn" id="btnGuess">Guess</button>
+  <button class="btn" id="btnSkip">Skip</button>
+</div>
+
+<!-- ─── GUESS CARDS ─── -->
+<div class="cards-grid" id="cardsGrid">
+  <!-- 10 cards generated via JS -->
+</div>
+
+<div id="nameModal" class="modal">
+  <div class="modal-box">
+    <h2 class="modal-title">RAJ-NEETI</h2>
+
+    <input id="playerNameInput" type="text" placeholder="Your name" />
+
+    <input id="gameIdInput" type="text" placeholder="Game ID (for Join)" />
+
+    <button id="createBtn" class="btn" type="button">Create Game</button>
+    <button id="joinBtn" class="btn" type="button">Join Game</button>
+  </div>
+</div>
+
+<div id="lobbyModal" class="modal" style="display: none;">
+  <div class="modal-box">
+    <h2 class="modal-title">Game Lobby</h2>
+    <div id="lobbyContent" style="margin-bottom: 18px;">
+      <div style="margin-bottom: 18px;">
+        <div style="font-family: 'Cinzel', serif; color: var(--gold-light); margin-bottom: 8px;">Game ID:</div>
+        <div id="lobbyGameId" style="font-family: 'Cinzel', serif; font-size: 24px; letter-spacing: 4px; color: var(--gold-light); padding: 10px; background: rgba(212,168,50,0.1); border: 1px solid var(--gold-mid); border-radius: 4px; cursor: pointer;" onclick="copyGameId()">—</div>
+        <div style="font-size: 12px; opacity: 0.7; margin-top: 4px;">Click to copy</div>
+      </div>
+      <div id="lobbyRoundsSelection" style="margin-bottom: 18px; display: none;">
+        <label style="display: block; margin-bottom: 8px; font-family: 'Cinzel', serif; color: var(--gold-light);">Number of Rounds:</label>
+        <select id="roundsSelect" style="width: 100%; padding: 10px; background: #0a0a0a; border: 1px solid var(--gold-mid); color: var(--gold-light); font-family: 'Cinzel', serif;">
+          <option value="3">3 Rounds</option>
+          <option value="5" selected>5 Rounds</option>
+          <option value="10">10 Rounds</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 18px;">
+        <div style="font-family: 'Cinzel', serif; color: var(--gold-light); margin-bottom: 8px;">Players:</div>
+        <div id="lobbyPlayers" style="font-family: 'Cinzel', serif; color: var(--gold-light);"></div>
+      </div>
+    </div>
+    <button id="startGameBtn" class="btn" type="button" style="display: none;">Start Game</button>
+  </div>
+</div>
+
+<div id="winnerModal" class="modal" style="display: none;">
+  <div class="modal-box">
+    <h2 class="modal-title" id="winnerTitle">Game Over</h2>
+    <div id="winnerContent" style="margin-bottom: 18px;"></div>
+    <button id="newGameBtn" class="btn" type="button">Start New Game</button>
+  </div>
+</div>
+
+<script>
+console.log("SCRIPT LOADED");
+
+// Use relative URLs for API calls to work on both desktop and mobile
+
+const grid = document.getElementById('cardsGrid');
+const hintsContent = document.getElementById('hintsContent');
+const btnGuess = document.getElementById('btnGuess');
+const btnSkip = document.getElementById('btnSkip');
+const playersDisplay = document.getElementById('playersDisplay');
+
+const modal = document.getElementById("nameModal");
+const nameInput = document.getElementById("playerNameInput");
+const gameIdInput = document.getElementById("gameIdInput");
+const roundsSelect = document.getElementById("roundsSelect");
+const createBtn = document.getElementById("createBtn");
+const joinBtn = document.getElementById("joinBtn");
+const lobbyModal = document.getElementById("lobbyModal");
+const lobbyGameId = document.getElementById("lobbyGameId");
+const lobbyPlayers = document.getElementById("lobbyPlayers");
+const startGameBtn = document.getElementById("startGameBtn");
+const winnerModal = document.getElementById("winnerModal");
+const winnerTitle = document.getElementById("winnerTitle");
+const winnerContent = document.getElementById("winnerContent");
+const newGameBtn = document.getElementById("newGameBtn");
+
+let GAME_ID = null;
+let PLAYER_ID = null;
+let pollInterval = null;
+let lastHintIndex = -1;
+let lastPlayerCount = 0;
+
+// show popup on load
+if (modal) {
+  modal.style.display = "flex";
+}
+
+/* CREATE GAME */
+createBtn.addEventListener("click", () => {
+  const name = nameInput.value.trim();
+  if (!name) return alert("Enter your name");
+  
+  // Default to 5 rounds (will be set in lobby)
+  const totalRounds = 5;
+
+  fetch("/create_game", { 
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ total_rounds: totalRounds })
+  })
+    .then(r => r.json())
+    .then(data => {
+      GAME_ID = data.game_id;
+      PLAYER_ID = data.player_id;
+
+      // host joins their own game with name
+      fetch("/join_game", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          game_id: GAME_ID,
+          name,
+          player_id: PLAYER_ID
+        })
+      })
+      .then(() => {
+        if (modal) {
+          modal.style.display = "none";
+        }
+        // Show lobby instead of starting game
+        showLobby(true); // true = is host
+        startPolling();
+      });
+
+    });
+});
+
+/* JOIN GAME */
+joinBtn.addEventListener("click", () => {
+  const name = nameInput.value.trim();
+  const gameId = gameIdInput.value.trim();
+
+  if (!name || !gameId) {
+    return alert("Enter name and game ID");
+  }
+
+  fetch("/join_game", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      game_id: gameId,
+      name
+    })
+  })
+    .then(r => r.json())
+    .then(data => {
+      GAME_ID = gameId;
+      PLAYER_ID = data.player_id;
+      if (modal) {
+        modal.style.display = "none";
+      }
+      // Show lobby instead of starting game
+      showLobby(false); // false = not host
+      startPolling();
+    });
+});
+
+// Rounds selection is now in lobby, no need for name modal visibility logic
+
+
+
+let selectedId = null;
+let optionsCache = [];
+
+/* ─── MULTIPLAYER SYNC ─── */
+function updatePlayersDisplay(players) {
+  if (!playersDisplay) return;
+  
+  const playerEntries = Object.values(players)
+    .filter(p => p.name)
+    .map(p => {
+      let icon = '';
+      if (p.has_guessed) {
+        icon = ' ✅';
+      } else if (p.wants_skip) {
+        icon = ' ⏳';
+      }
+      const score = p.score || 0;
+      return `<div class="player-name">${p.name} — ${score} pts${icon}</div>`;
+    });
+  
+  if (playerEntries.length === 0) {
+    playersDisplay.innerHTML = '';
+    return;
+  }
+  
+  playersDisplay.innerHTML = playerEntries.join('');
+}
+
+let lastRound = 0;
+let isLocked = false;
+let isHost = false;
+let lastIsStarted = false;
+
+function showLobby(host) {
+  isHost = host;
+  if (lobbyModal) {
+    lobbyModal.style.display = 'flex';
+    if (lobbyGameId) {
+      lobbyGameId.textContent = GAME_ID;
+    }
+    
+    // Show rounds selection only for host
+    const lobbyRoundsSelection = document.getElementById('lobbyRoundsSelection');
+    if (lobbyRoundsSelection) {
+      lobbyRoundsSelection.style.display = host ? 'block' : 'none';
+    }
+    
+    // Load current total_rounds from state and set dropdown
+    if (host && roundsSelect && GAME_ID) {
+      fetch(`/state?game_id=${GAME_ID}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.total_rounds && roundsSelect) {
+            roundsSelect.value = data.total_rounds.toString();
+          }
+        })
+        .catch(err => console.error("Error loading rounds:", err));
+    }
+    
+    updateLobbyPlayers();
+    // Show start button only for host
+    if (startGameBtn) {
+      startGameBtn.style.display = host ? 'block' : 'none';
+    }
+  }
+}
+
+// Update rounds when host changes selection in lobby
+if (roundsSelect) {
+  roundsSelect.addEventListener('change', () => {
+    if (isHost && GAME_ID && PLAYER_ID) {
+      const totalRounds = parseInt(roundsSelect.value) || 5;
+      fetch("/update_rounds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          game_id: GAME_ID,
+          player_id: PLAYER_ID,
+          total_rounds: totalRounds
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            console.error("Error updating rounds:", data.error);
+          }
+        })
+        .catch(err => console.error("Error updating rounds:", err));
+    }
+  });
+}
+
+function updateLobbyPlayers() {
+  if (!lobbyPlayers || !GAME_ID) return;
+  
+  // Fetch current state to get player list
+  fetch(`/state?game_id=${GAME_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return;
+      
+      const playerList = Object.values(data.players)
+        .filter(p => p.name)
+        .map(p => ({
+          name: p.name,
+          score: p.score || 0
+        }));
+      
+      if (playerList.length === 0) {
+        lobbyPlayers.innerHTML = '<div style="opacity: 0.7;">Waiting for players...</div>';
+      } else {
+        lobbyPlayers.innerHTML = playerList
+          .map(p => `<div style="margin-bottom: 8px; padding: 8px; background: rgba(212,168,50,0.1); border-left: 2px solid var(--gold-mid);">${p.name} — ${p.score} pts</div>`)
+          .join('');
+      }
+    })
+    .catch(err => console.error("Error updating lobby players:", err));
+}
+
+function copyGameId() {
+  if (GAME_ID && lobbyGameId) {
+    navigator.clipboard.writeText(GAME_ID).then(() => {
+      const originalText = lobbyGameId.textContent;
+      lobbyGameId.textContent = 'Copied!';
+      setTimeout(() => {
+        lobbyGameId.textContent = originalText;
+      }, 1000);
+    }).catch(err => {
+      console.error("Failed to copy:", err);
+    });
+  }
+}
+
+// Start game button handler
+startGameBtn.addEventListener('click', () => {
+  if (!GAME_ID || !PLAYER_ID) return;
+  
+  // Get selected rounds from lobby and update before starting
+  const totalRounds = parseInt(roundsSelect.value) || 5;
+  
+  // Update rounds first (if changed)
+  fetch("/update_rounds", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      game_id: GAME_ID,
+      player_id: PLAYER_ID,
+      total_rounds: totalRounds
+    })
+  })
+    .then(() => {
+      // Then start the game
+      return fetch("/start_game", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          game_id: GAME_ID,
+          player_id: PLAYER_ID
+        })
+      });
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+      
+      // Hide lobby, start game
+      if (lobbyModal) {
+        lobbyModal.style.display = 'none';
+      }
+      // Hide rounds selection after game starts
+      const lobbyRoundsSelection = document.getElementById('lobbyRoundsSelection');
+      if (lobbyRoundsSelection) {
+        lobbyRoundsSelection.style.display = 'none';
+      }
+      // Game will start via syncGameState
+    })
+    .catch(err => {
+      console.error("Error starting game:", err);
+      alert("Failed to start game");
+    });
+});
+
+function syncGameState() {
+  if (!GAME_ID) return;
+  
+  fetch(`/state?game_id=${GAME_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return;
+      
+      const playerCount = Object.keys(data.players).length;
+      const currentHintIndex = data.hint_index;
+      const currentRound = data.round;
+      const gameFinished = data.game_finished || false;
+      const isStarted = data.is_started || false;
+      const hostPlayerId = data.host_player_id;
+      
+      // Update isHost flag
+      isHost = (hostPlayerId === PLAYER_ID);
+      
+      // Handle lobby state
+      if (!isStarted) {
+        // Game not started - show/update lobby
+        if (!lastIsStarted) {
+          // Still in lobby
+          if (lobbyModal && lobbyModal.style.display !== 'flex') {
+            showLobby(isHost);
+          }
+          updateLobbyPlayers();
+        }
+        lastIsStarted = false;
+        return; // Don't process game state if not started
+      }
+      
+      // Game has started - hide lobby if visible
+      if (!lastIsStarted && isStarted) {
+        // Game just started
+        if (lobbyModal) {
+          lobbyModal.style.display = 'none';
+        }
+        // Load initial game data
+        hintsContent.innerHTML = '';
+        loadGameData();
+      }
+      
+      lastIsStarted = isStarted;
+      
+      // Update player names display
+      updatePlayersDisplay(data.players);
+      
+      // Lock UI if this player has guessed
+      const myPlayerData = Object.entries(data.players).find(([pid, p]) => pid === PLAYER_ID);
+      if (myPlayerData && myPlayerData[1].has_guessed && !isLocked) {
+        const guessId = myPlayerData[1].guess_id;
+        if (guessId !== null && guessId !== undefined) {
+          lockPlayerUI(guessId);
+          isLocked = true;
+        }
+      } else if (myPlayerData && !myPlayerData[1].has_guessed && isLocked) {
+        // Unlock if round reset
+        unlockPlayerUI();
+        isLocked = false;
+      }
+      
+      // Handle round transition
+      if (currentRound !== lastRound && lastRound > 0) {
+        // New round started
+        hintsContent.innerHTML = '';
+        selectedId = null;
+        deselectAll();
+        unlockPlayerUI();
+        isLocked = false;
+        loadGameData();
+      }
+      
+      // Handle game finished - show winner popup briefly, then return to lobby
+      if (gameFinished && (!winnerModal || winnerModal.style.display === 'none' || winnerModal.style.display === '')) {
+        showWinnerPopup(data.players, data.round, data.total_rounds);
+        // After 3 seconds, return to lobby
+        setTimeout(() => {
+          if (winnerModal) {
+            winnerModal.style.display = 'none';
+          }
+          // Reset game state but keep players joined
+          resetGameStateForReplay();
+          // Show lobby
+          showLobby(isHost);
+        }, 3000);
+      }
+      
+      // Sync hints if hint_index changed
+      if (currentHintIndex !== lastHintIndex && !gameFinished) {
+        loadGameData();
+      }
+      
+      lastHintIndex = currentHintIndex;
+      lastPlayerCount = playerCount;
+      lastRound = currentRound;
+    })
+    .catch(err => console.error("State sync error:", err));
+}
+
+function loadGameData() {
+  if (!GAME_ID) return;
+  
+  fetch(`/get_game_data?game_id=${GAME_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        // If game not started, don't show error (lobby will handle it)
+        if (data.error !== "Game not started") {
+          console.error("Error loading game data:", data.error);
+        }
+        return;
+      }
+      
+      // Update hints display
+      updateHintsDisplay(data.hint, { hint_index: lastHintIndex });
+      
+      // Update options
+      if (data.options) {
+        renderOptions(data.options);
+      }
+    })
+    .catch(err => console.error("Load game data error:", err));
+}
+
+function updateHintsDisplay(currentHint, state) {
+  if (!hintsContent) return;
+  
+  // Show current hint
+  if (currentHint) {
+    // Check if hint already displayed to avoid duplicates
+    const existingHints = hintsContent.querySelectorAll('div');
+    const hintTexts = Array.from(existingHints).map(d => d.textContent.trim());
+    
+    if (!hintTexts.includes(currentHint.trim())) {
+      // If this is the first hint and content is empty, replace it
+      if (hintsContent.innerHTML === '') {
+        hintsContent.innerHTML = `<div>${currentHint}</div>`;
+      } else {
+        hintsContent.innerHTML += `<div>${currentHint}</div>`;
+      }
+    }
+  }
+}
+
+function lockPlayerUI(guessId) {
+  // Disable buttons
+  btnGuess.disabled = true;
+  btnSkip.disabled = true;
+  
+  // Replace buttons with locked indicator
+  const buttonsRow = document.querySelector('.buttons-row');
+  if (buttonsRow) {
+    // Find the selected card to show locked answer
+    const cards = grid.querySelectorAll('.card');
+    cards.forEach(card => {
+      if (card.dataset.id == guessId) {
+        card.classList.add('selected');
+        // Keep selected card visible but dim others slightly
+      } else {
+        card.style.opacity = '0.5';
+      }
+    });
+    
+    // Create locked indicator
+    const lockedDiv = document.createElement('div');
+    lockedDiv.id = 'lockedIndicator';
+    lockedDiv.className = 'btn';
+    lockedDiv.style.cursor = 'default';
+    lockedDiv.textContent = '🔒 Locked';
+    lockedDiv.style.opacity = '0.8';
+    
+    // Hide original buttons, show locked
+    btnGuess.style.display = 'none';
+    btnSkip.style.display = 'none';
+    if (!document.getElementById('lockedIndicator')) {
+      buttonsRow.appendChild(lockedDiv);
+    }
+  }
+}
+
+function unlockPlayerUI() {
+  // Re-enable buttons
+  btnGuess.disabled = false;
+  btnSkip.disabled = false;
+  btnGuess.style.display = '';
+  btnSkip.style.display = '';
+  
+  // Remove locked indicator
+  const lockedIndicator = document.getElementById('lockedIndicator');
+  if (lockedIndicator) {
+    lockedIndicator.remove();
+  }
+  
+  // Reset card opacity
+  const cards = grid.querySelectorAll('.card');
+  cards.forEach(card => {
+    card.style.opacity = '';
+  });
+}
+
+function showWinnerPopup(players, round, totalRounds) {
+  // Calculate winner
+  const playerList = Object.values(players);
+  const scores = playerList.map(p => p.score);
+  const maxScore = Math.max(...scores);
+  const winners = playerList.filter(p => p.score === maxScore);
+  
+  // Set title
+  if (winners.length === 1) {
+    winnerTitle.textContent = `${winners[0].name} Wins!`;
+  } else {
+    winnerTitle.textContent = "It's a Draw!";
+  }
+  
+  // Set content with scores
+  let content = `<div style="margin-bottom: 12px;">Final Scores:</div>`;
+  playerList.forEach(player => {
+    const isWinner = winners.some(w => w.name === player.name);
+    const winnerMark = isWinner ? ' 👑' : '';
+    content += `<div style="margin-bottom: 8px; font-family: 'Cinzel', serif; color: var(--gold-light);">${player.name}: ${player.score} points${winnerMark}</div>`;
+  });
+  content += `<div style="margin-top: 12px; font-size: 14px; opacity: 0.8;">Completed ${round} of ${totalRounds} rounds</div>`;
+  winnerContent.innerHTML = content;
+  
+  // Show modal
+  winnerModal.style.display = 'flex';
+}
+
+function resetGameStateForReplay() {
+  // Reset game state but keep players joined (GAME_ID and PLAYER_ID remain)
+  lastHintIndex = -1;
+  lastPlayerCount = 0;
+  lastRound = 0;
+  isLocked = false;
+  lastIsStarted = false;
+  selectedId = null;
+  
+  // Reset UI
+  if (hintsContent) {
+    hintsContent.innerHTML = '';
+  }
+  unlockPlayerUI();
+  deselectAll();
+}
+
+function resetGame() {
+  // Clear game state completely
+  GAME_ID = null;
+  PLAYER_ID = null;
+  lastHintIndex = -1;
+  lastPlayerCount = 0;
+  lastRound = 0;
+  isLocked = false;
+  isHost = false;
+  lastIsStarted = false;
+  selectedId = null;
+  
+  // Stop polling
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+  
+  // Reset UI
+  hintsContent.innerHTML = '';
+  unlockPlayerUI();
+  deselectAll();
+  
+  // Hide all modals, show name modal
+  if (winnerModal) {
+    winnerModal.style.display = 'none';
+  }
+  if (lobbyModal) {
+    lobbyModal.style.display = 'none';
+  }
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+  
+  // Reset form
+  nameInput.value = '';
+  gameIdInput.value = '';
+  if (roundsSelect) {
+    roundsSelect.value = '5';
+  }
+}
+
+// New game button handler
+newGameBtn.addEventListener('click', () => {
+  resetGame();
+});
+
+function startPolling() {
+  if (pollInterval) clearInterval(pollInterval);
+  
+  // Poll every 1 second
+  pollInterval = setInterval(() => {
+    syncGameState();
+  }, 1000);
+  
+  // Initial sync
+  syncGameState();
+}
+
+/* Deselect cards */
+function deselectAll() {
+  grid.querySelectorAll('.card.selected')
+      .forEach(c => c.classList.remove('selected'));
+}
+
+/* ─── CREATE 10 CARDS (YOUR ORIGINAL LOGIC, UNTOUCHED) ─── */
+for (let i = 0; i < 10; i++) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.setAttribute('tabindex', '0');
+
+  card.innerHTML = `
+    <span class="corner-tr"></span>
+    <span class="corner-br"></span>
+    <span class="detail-top"></span>
+    <span class="detail-bottom"></span>
+    <span class="dot-tl"></span>
+    <span class="dot-tr"></span>
+    <span class="dot-bl"></span>
+    <span class="dot-br"></span>
+    <span class="card-text">—</span>
+  `;
+
+  card.addEventListener('click', () => {
+    deselectAll();
+    card.classList.add('selected');
+    selectedId = card.dataset.id;
+  });
+
+  grid.appendChild(card);
+}
+
+/* Render backend options */
+function renderOptions(options) {
+  optionsCache = options;
+  selectedId = null;
+  deselectAll();
+
+  const cards = grid.querySelectorAll('.card');
+  cards.forEach((card, i) => {
+    const text = card.querySelector('.card-text');
+    if (options[i]) {
+      text.textContent = options[i].name;
+      card.dataset.id = options[i].id;
+      card.style.visibility = 'visible';
+    } else {
+      card.style.visibility = 'hidden';
+    }
+  });
+}
+
+/* ─── START GAME ─── */
+/* ─── GUESS ─── */
+btnGuess.addEventListener('click', () => {
+  if (!selectedId || !GAME_ID || !PLAYER_ID) return;
+
+  fetch("/guess", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ 
+      id: Number(selectedId),
+      game_id: GAME_ID,
+      player_id: PLAYER_ID
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    // Lock UI immediately
+    lockPlayerUI(Number(selectedId));
+    isLocked = true;
+    
+    // If hint was advanced (other player had pressed skip), show it
+    if (data.hint_advanced && data.hint) {
+      hintsContent.innerHTML += `<div>${data.hint}</div>`;
+    }
+    
+    // Handle round completion
+    if (data.round_complete) {
+      if (data.game_finished) {
+        // Game finished - winner popup will be shown by syncGameState
+        // Unlock UI temporarily to allow seeing final state
+        setTimeout(() => {
+          unlockPlayerUI();
+          isLocked = false;
+        }, 100);
+      } else {
+        // Round complete, next round starting
+        unlockPlayerUI();
+        isLocked = false;
+        hintsContent.innerHTML += `<div><strong>Round Complete!</strong> Starting Round ${data.next_round}...</div>`;
+      }
+    }
+    
+    // Sync state to update other player
+    if (GAME_ID) {
+      syncGameState();
+    }
+  });
+
+});
+
+/* ─── SKIP ─── */
+btnSkip.addEventListener('click', () => {
+  if (!GAME_ID) {
+    // Single-player mode
+    fetch("/skip", { method: "POST" })
+      .then(res => res.json())
+      .then(data => {
+        if (data.finished) {
+          hintsContent.innerHTML += `<div>No more hints available.</div>`;
+        } else {
+          hintsContent.innerHTML += `<div>${data.hint}</div>`;
+        }
+      });
+    return;
+  }
+  
+  // Multiplayer mode
+  fetch("/skip", { 
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ 
+      game_id: GAME_ID,
+      player_id: PLAYER_ID
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.finished) {
+        hintsContent.innerHTML += `<div>No more hints available.</div>`;
+      } else if (data.waiting) {
+        // Waiting for other player - state will update via polling
+        // No need to show message, icon will appear next to name
+      } else if (data.advanced && data.hint) {
+        // Hint advanced
+        hintsContent.innerHTML += `<div>${data.hint}</div>`;
+      }
+      // Trigger state sync to update both players
+      syncGameState();
+    });
+});
+
+function startNewGame() {
+  btnGuess.disabled = false;
+  btnSkip.disabled = false;
+  hintsContent.textContent = "";
+
+  // Use multiplayer endpoint if in a game, otherwise use single-player
+  if (GAME_ID) {
+    loadGameData();
+  } else {
+    fetch("/start")
+      .then(res => res.json())
+      .then(data => {
+        hintsContent.innerHTML += `<div>${data.hint}</div>`;
+        renderOptions(data.options);
+      });
+  }
+}
+
+// Only start single-player game if not in multiplayer
+if (!GAME_ID) {
+  startNewGame();
+}
+
+</script>
+
+
+</body>
+</html>
